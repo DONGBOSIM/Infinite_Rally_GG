@@ -14,9 +14,9 @@
     </queries>
 
     <application
-        android:label="무한랠리 관리자"
+        android:label="무한랠리 운영진"
         android:name="${applicationName}"
-        android:icon="@android:drawable/sym_def_app_icon">
+        android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
             android:exported="true"

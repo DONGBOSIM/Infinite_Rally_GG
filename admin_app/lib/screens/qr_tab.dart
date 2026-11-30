@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '../providers/app_state.dart';
+import 'web_viewer_screen.dart';
 
 class QrTab extends StatelessWidget {
   const QrTab({super.key});
@@ -89,6 +90,35 @@ class QrTab extends StatelessWidget {
             ),
 
             const SizedBox(height: 24),
+
+            // ⭐️ 운영진 웹뷰 실시간 보기 버튼
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: isDark ? Colors.teal.shade800 : Colors.teal.shade700,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  elevation: 2,
+                ),
+                icon: const Icon(Icons.open_in_browser, size: 22),
+                label: const Text(
+                  '웹 전광판 실시간 보기 🌐',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                ),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (ctx) => WebViewerScreen(initialUrl: webUrl),
+                    ),
+                  );
+                },
+              ),
+            ),
+
+            const SizedBox(height: 16),
 
             // 현재 연결된 웹 URL 박스
             Container(

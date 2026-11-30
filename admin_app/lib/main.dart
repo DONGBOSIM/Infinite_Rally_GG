@@ -39,7 +39,7 @@ class InfiniteRallyAdminApp extends StatelessWidget {
     final appState = context.watch<AppState>();
 
     return MaterialApp(
-      title: '무한랠리 관리자',
+      title: '무한랠리 운영진',
       debugShowCheckedModeBanner: false,
       themeMode: appState.themeMode,
       // 라이트 모드 테마
