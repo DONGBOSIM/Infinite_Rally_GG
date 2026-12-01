@@ -192,6 +192,19 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
                   ],
                 ),
               ),
+              const PopupMenuDivider(),
+              PopupMenuItem<String>(
+                enabled: false,
+                height: 34,
+                child: Text(
+                  '앱 버전: v${AppState.appVersion}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
             ],
           )
         ],
@@ -493,10 +506,7 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
                                       ),
                                     ],
                                     const SizedBox(width: 4),
-                                    Text(
-                                      member.gender == 'M' ? '남' : '여',
-                                      style: TextStyle(color: Colors.grey.shade500, fontSize: 11),
-                                    ),
+                                    _buildGenderBadge(member.gender, isDark),
                                   ],
                                 ),
                               ),
@@ -840,10 +850,7 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
                       ),
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      member.gender == 'M' ? '남' : '여',
-                      style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
-                    ),
+                    _buildGenderBadge(member.gender, isDark),
                   ],
                 ),
                 subtitle: Text('급수: ${member.tier}조 | 성별: ${member.gender == 'M' ? "남성" : "여성"}'),
@@ -1995,6 +2002,36 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('닫기')),
         ],
+      ),
+    );
+  }
+
+  Widget _buildGenderBadge(String gender, bool isDark) {
+    final isFemale = gender.toUpperCase() == 'F';
+    final bgColor = isFemale
+        ? (isDark ? Colors.pink.shade900.withOpacity(0.5) : Colors.pink.shade50)
+        : (isDark ? Colors.blue.shade900.withOpacity(0.5) : Colors.blue.shade50);
+    final borderColor = isFemale
+        ? (isDark ? Colors.pink.shade400 : Colors.pink.shade200)
+        : (isDark ? Colors.blue.shade400 : Colors.blue.shade200);
+    final textColor = isFemale
+        ? (isDark ? Colors.pink.shade200 : Colors.pink.shade700)
+        : (isDark ? Colors.blue.shade200 : Colors.blue.shade700);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: borderColor, width: 0.8),
+      ),
+      child: Text(
+        isFemale ? '여' : '남',
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+          color: textColor,
+        ),
       ),
     );
   }

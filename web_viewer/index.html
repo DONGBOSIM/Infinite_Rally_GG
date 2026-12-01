@@ -723,7 +723,47 @@
       margin-right: 2px;
     }
 
-    /* 티어 뱃지 */
+    /* 티어 & 성별 뱃지 */
+    .chip-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .gender-badge {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 5px;
+      display: inline-block;
+      line-height: 1.15;
+    }
+
+    .gender-M {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+
+    .gender-F {
+      background: #fdf2f8;
+      color: #be185d;
+      border: 1px solid #fbcfe8;
+    }
+
+    [data-theme="dark"] .gender-M {
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border-color: rgba(96, 165, 250, 0.35);
+    }
+
+    [data-theme="dark"] .gender-F {
+      background: rgba(236, 72, 153, 0.16);
+      color: #f9a8d4;
+      border-color: rgba(244, 114, 182, 0.35);
+    }
+
     .tier-badge {
       font-size: 0.68rem;
       font-weight: 800;
@@ -1502,6 +1542,51 @@
       };
       const stripGuestPrefix = (name) => (name || '').replace(/^G\s+/i, '').trim();
 
+      const memberGenderById = new Map();
+      const memberGenderByName = new Map();
+      const normalizeGender = (g) => {
+        if (!g) return '';
+        const up = String(g).trim().toUpperCase();
+        if (up === 'F' || up === '여' || up === '여성') return 'F';
+        if (up === 'M' || up === '남' || up === '남성') return 'M';
+        return '';
+      };
+      if (Array.isArray(data.members)) {
+        for (const m of data.members) {
+          const g = normalizeGender(m.gender);
+          if (!g) continue;
+          if (m.id) memberGenderById.set(m.id, g);
+          if (m.name) {
+            memberGenderByName.set(m.name.trim(), g);
+            memberGenderByName.set(stripGuestPrefix(m.name), g);
+          }
+        }
+      }
+      const resolveGender = (playerOrName) => {
+        if (!playerOrName) return '';
+        if (typeof playerOrName === 'object') {
+          const direct = normalizeGender(playerOrName.gender);
+          if (direct) return direct;
+          if (playerOrName.id && memberGenderById.has(playerOrName.id)) {
+            return memberGenderById.get(playerOrName.id);
+          }
+          if (playerOrName.name) {
+            const raw = playerOrName.name.trim();
+            return memberGenderByName.get(raw) || memberGenderByName.get(stripGuestPrefix(raw)) || '';
+          }
+          return '';
+        }
+        const cleaned = String(playerOrName).replace(/\s*\([A-Z초심]+\)\s*$/i, '').trim();
+        return memberGenderByName.get(cleaned) || memberGenderByName.get(stripGuestPrefix(cleaned)) || '';
+      };
+      const renderGenderBadge = (gender, { compact = false } = {}) => {
+        const g = normalizeGender(gender);
+        if (!g) return '';
+        const label = g === 'F' ? '여' : '남';
+        const extraStyle = compact ? 'font-size:0.58rem; padding: 1px 4px;' : '';
+        return `<span class="gender-badge gender-${g}" style="${extraStyle}">${label}</span>`;
+      };
+
       let myCourtNum = null;
       let myActiveGameId = '';
       let myFinishedCourtNum = null;
@@ -1555,12 +1640,13 @@
               const tier = (s.tier || 'E').toUpperCase();
               const isGuest = s.isGuest || /^G\s+/i.test(s.name || '');
               const cleanName = stripGuestPrefix(s.name);
+              const genderBadge = renderGenderBadge(resolveGender(s));
               return `
                 <div class="player-chip ${matched ? 'my-chip' : ''}" style="border-color: var(--lesson-card-border); background: var(--card-bg);">
                   <span style="font-weight: 700; color: var(--text-main);">
                     ${isGuest ? '<span class="guest-tag">G</span>' : ''}${cleanName}
                   </span>
-                  <span class="tier-badge tier-${tier}">${tier}</span>
+                  <span class="chip-badges">${genderBadge}<span class="tier-badge tier-${tier}">${tier}</span></span>
                 </div>
               `;
             }).join('') : `<div style="color: var(--text-muted); font-size: 0.82rem; padding: 4px 0;">현재 참여 중인 레슨자가 없습니다.</div>`;
@@ -1576,10 +1662,12 @@
                     const tier = (q.tier || 'E').toUpperCase();
                     const isGuest = q.isGuest || /^G\s+/i.test(q.name || '');
                     const cleanName = stripGuestPrefix(q.name);
+                    const genderBadge = renderGenderBadge(resolveGender(q), { compact: true });
                     return `
                       <span class="lesson-queue-chip ${matched ? 'my-chip' : ''}">
                         <strong style="color: var(--accent-amber);">${idx + 1}번</strong>
                         ${isGuest ? '<span class="guest-tag">G</span>' : ''}${matched ? `<strong class="highlight-name">${cleanName}</strong>` : cleanName}
+                        ${genderBadge}
                         <span class="tier-badge tier-${tier}" style="font-size:0.6rem; padding: 1px 4px;">${tier}</span>
                       </span>
                     `;
@@ -1645,13 +1733,14 @@
             const tier = (player.tier || 'E').toUpperCase();
             const isGuest = player.isGuest || /^G\s+/i.test(player.name);
             const displayName = stripGuestPrefix(player.name);
+            const genderBadge = renderGenderBadge(resolveGender(player));
 
             return `
               <div class="player-chip ${isMatch ? 'my-chip' : ''}">
                 <span style="font-weight: 700;">
                   ${isGuest ? '<span class="guest-tag">G</span>' : ''}${displayName}
                 </span>
-                <span class="tier-badge tier-${tier}">${tier}</span>
+                <span class="chip-badges">${genderBadge}<span class="tier-badge tier-${tier}">${tier}</span></span>
               </div>
             `;
           };
@@ -1749,13 +1838,26 @@
             myWaitDesignatedCourt = isLessonCourtHint ? null : game.designatedCourt;
           }
 
-          const renderTeamChips = (list, isTeamB) => {
-            return (list || []).map(rawName => {
+          const renderTeamChips = (players, names) => {
+            if (Array.isArray(players) && players.length > 0) {
+              return players.map(p => {
+                const rawName = p?.name || '';
+                const isMatch = isMatchName(rawName);
+                const isGuest = p?.isGuest || /^G\s+/i.test(rawName);
+                const tier = (p?.tier || 'E').toUpperCase();
+                const cleanText = `${stripGuestPrefix(rawName)} (${tier})`;
+                const guestBadge = isGuest ? '<span class="guest-tag">G</span>' : '';
+                const genderBadge = renderGenderBadge(resolveGender(p), { compact: true });
+                return `<div class="upcoming-player-item ${isMatch ? 'highlight-name' : ''}">${guestBadge}${isMatch ? `<strong>${cleanText}</strong>` : cleanText}${genderBadge ? ` ${genderBadge}` : ''}</div>`;
+              }).join('');
+            }
+            return (names || []).map(rawName => {
               const isMatch = isMatchName(rawName);
               const isGuest = /^G\s+/i.test(rawName || '');
               const cleanText = stripGuestPrefix(rawName);
               const guestBadge = isGuest ? '<span class="guest-tag">G</span>' : '';
-              return `<div class="upcoming-player-item ${isMatch ? 'highlight-name' : ''}">${guestBadge}${isMatch ? `<strong>${cleanText}</strong>` : cleanText}</div>`;
+              const genderBadge = renderGenderBadge(resolveGender(rawName), { compact: true });
+              return `<div class="upcoming-player-item ${isMatch ? 'highlight-name' : ''}">${guestBadge}${isMatch ? `<strong>${cleanText}</strong>` : cleanText}${genderBadge ? ` ${genderBadge}` : ''}</div>`;
             }).join('');
           };
 
@@ -1777,7 +1879,7 @@
                 <div class="upcoming-team-box team-a">
                   <span class="upcoming-team-label">Team A 🩵</span>
                   <div class="upcoming-player-list">
-                    ${renderTeamChips(game.teamA, false)}
+                    ${renderTeamChips(game.teamAPlayers, game.teamA)}
                   </div>
                 </div>
 
@@ -1790,7 +1892,7 @@
                 <div class="upcoming-team-box team-b">
                   <span class="upcoming-team-label">Team B 🩷</span>
                   <div class="upcoming-player-list">
-                    ${renderTeamChips(game.teamB, true)}
+                    ${renderTeamChips(game.teamBPlayers, game.teamB)}
                   </div>
                 </div>
               </div>
@@ -1943,8 +2045,8 @@
         notice: "코트 배정 후 3분 이내에 코트에 입장해 주세요! 부상 없이 즐겁게 플레이합시다.",
         lessonCoach: "무한랠리도우미",
         lessonQueue: [
-          { name: "최헤어핀", tier: "B" },
-          { name: "송푸시", tier: "C" }
+          { name: "최헤어핀", tier: "B", gender: "F" },
+          { name: "송푸시", tier: "C", gender: "M" }
         ],
         currentGames: [
           {
@@ -1954,12 +2056,12 @@
             isFixedPair: false,
             courtType: "game",
             teamA: {
-              player1: { name: "김랠리", tier: "S" },
-              player2: { name: "이민턴", tier: "C" }
+              player1: { name: "김랠리", tier: "S", gender: "M" },
+              player2: { name: "이민턴", tier: "C", gender: "F" }
             },
             teamB: {
-              player1: { name: "박스매시", tier: "A" },
-              player2: { name: "권로브", tier: "B" }
+              player1: { name: "박스매시", tier: "A", gender: "M" },
+              player2: { name: "권로브", tier: "B", gender: "F" }
             }
           },
           {
@@ -1969,12 +2071,12 @@
             isFixedPair: true,
             courtType: "game",
             teamA: {
-              player1: { name: "정클리어", tier: "B" },
-              player2: { name: "강드라이브", tier: "B" }
+              player1: { name: "정클리어", tier: "B", gender: "M" },
+              player2: { name: "강드라이브", tier: "B", gender: "M" }
             },
             teamB: {
-              player1: { name: "윤서브", tier: "A" },
-              player2: { name: "황탑", tier: "D" }
+              player1: { name: "윤서브", tier: "A", gender: "M" },
+              player2: { name: "황탑", tier: "D", gender: "M" }
             }
           },
           {
@@ -1984,12 +2086,12 @@
             isFixedPair: false,
             courtType: "game",
             teamA: {
-              player1: { name: "손프론트", tier: "E" },
-              player2: { name: "임스트록", tier: "A" }
+              player1: { name: "손프론트", tier: "E", gender: "F" },
+              player2: { name: "임스트록", tier: "A", gender: "F" }
             },
             teamB: {
-              player1: { name: "문드롭", tier: "D" },
-              player2: { name: "배풋워크", tier: "D" }
+              player1: { name: "문드롭", tier: "D", gender: "F" },
+              player2: { name: "배풋워크", tier: "D", gender: "F" }
             }
           },
           {
@@ -2000,8 +2102,8 @@
             isLesson: true,
             lessonCoach: "무한랠리도우미",
             lessonStudents: [
-              { name: "신앤드", tier: "E" },
-              { name: "한콕", tier: "C" }
+              { name: "신앤드", tier: "E", gender: "F" },
+              { name: "한콕", tier: "C", gender: "M" }
             ]
           }
         ],
@@ -2010,7 +2112,15 @@
             order: 1,
             designatedCourt: 1,
             teamA: ["오네트 (D)", "장스윙 (S)"],
-            teamB: ["노크로스 (B)", "서하이 (B)"]
+            teamB: ["노크로스 (B)", "서하이 (B)"],
+            teamAPlayers: [
+              { name: "오네트", tier: "D", gender: "F" },
+              { name: "장스윙", tier: "S", gender: "M" }
+            ],
+            teamBPlayers: [
+              { name: "노크로스", tier: "B", gender: "M" },
+              { name: "서하이", tier: "B", gender: "F" }
+            ]
           }
         ]
       };

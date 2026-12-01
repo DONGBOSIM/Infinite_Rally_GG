@@ -49,11 +49,15 @@ class GameMatch {
           'id': teamA.isNotEmpty ? teamA[0].id : '',
           'name': teamA.isNotEmpty ? teamA[0].name : '',
           'tier': teamA.isNotEmpty ? teamA[0].tier : '',
+          'gender': teamA.isNotEmpty ? teamA[0].gender : '',
+          'isGuest': teamA.isNotEmpty ? teamA[0].isGuest : false,
         },
         'player2': {
           'id': teamA.length > 1 ? teamA[1].id : '',
           'name': teamA.length > 1 ? teamA[1].name : '',
           'tier': teamA.length > 1 ? teamA[1].tier : '',
+          'gender': teamA.length > 1 ? teamA[1].gender : '',
+          'isGuest': teamA.length > 1 ? teamA[1].isGuest : false,
         },
       },
       'teamB': {
@@ -61,11 +65,15 @@ class GameMatch {
           'id': teamB.isNotEmpty ? teamB[0].id : '',
           'name': teamB.isNotEmpty ? teamB[0].name : '',
           'tier': teamB.isNotEmpty ? teamB[0].tier : '',
+          'gender': teamB.isNotEmpty ? teamB[0].gender : '',
+          'isGuest': teamB.isNotEmpty ? teamB[0].isGuest : false,
         },
         'player2': {
           'id': teamB.length > 1 ? teamB[1].id : '',
           'name': teamB.length > 1 ? teamB[1].name : '',
           'tier': teamB.length > 1 ? teamB[1].tier : '',
+          'gender': teamB.length > 1 ? teamB[1].gender : '',
+          'isGuest': teamB.length > 1 ? teamB[1].isGuest : false,
         },
       },
     };
@@ -83,6 +91,7 @@ class GameMatch {
             name: p1['name'] ?? '',
             tier: p1['tier'] ?? 'E',
             gender: p1['gender'] ?? 'M',
+            isGuest: p1['isGuest'] ?? false,
           ));
         }
         if (teamData['player2'] != null && (teamData['player2']['name'] ?? '').toString().isNotEmpty) {
@@ -92,6 +101,7 @@ class GameMatch {
             name: p2['name'] ?? '',
             tier: p2['tier'] ?? 'E',
             gender: p2['gender'] ?? 'M',
+            isGuest: p2['isGuest'] ?? false,
           ));
         }
       }

@@ -160,6 +160,16 @@ class QrTab extends StatelessWidget {
               label: const Text('웹 전광판 접속 URL 설정'),
               onPressed: () => _showEditUrlDialog(context, appState),
             ),
+
+            const SizedBox(height: 24),
+
+            Text(
+              '무한랠리 운영진 · v${AppState.appVersion}',
+              style: TextStyle(
+                fontSize: 12,
+                color: isDark ? Colors.grey.shade500 : Colors.grey.shade600,
+              ),
+            ),
           ],
         ),
       ),

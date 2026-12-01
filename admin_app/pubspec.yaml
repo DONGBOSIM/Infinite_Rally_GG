@@ -1,7 +1,7 @@
 name: admin_app
 description: "무한랠리 배드민턴 동호회 관리자 앱"
 publish_to: 'none'
-version: 1.0.0+1
+version: 0.6.1+1
 
 environment:
   sdk: '>=3.0.0 <4.0.0'

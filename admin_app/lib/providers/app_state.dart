@@ -8,6 +8,8 @@ import '../services/matching_service.dart';
 import '../services/firestore_service.dart';
 
 class AppState extends ChangeNotifier {
+  static const String appVersion = '0.6.1';
+
   final FirestoreService _firestoreService = FirestoreService();
 
   List<Member> _members = [];
@@ -152,6 +154,7 @@ class AppState extends ChangeNotifier {
               'name': m.name,
               'tier': m.tier,
               'gender': m.gender,
+              'isGuest': m.isGuest,
             })
         .toList();
 

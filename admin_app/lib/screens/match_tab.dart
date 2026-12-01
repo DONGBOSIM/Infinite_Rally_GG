@@ -48,6 +48,45 @@ class _MatchTabState extends State<MatchTab> {
     return diff;
   }
 
+  Widget _buildGenderBadge(String gender, bool isDark, {bool faded = false}) {
+    final isFemale = gender.toUpperCase() == 'F';
+    final Color bgColor;
+    final Color borderColor;
+    final Color textColor;
+
+    if (faded) {
+      bgColor = isDark ? Colors.grey.shade800 : Colors.grey.shade200;
+      borderColor = isDark ? Colors.grey.shade600 : Colors.grey.shade400;
+      textColor = Colors.grey;
+    } else if (isFemale) {
+      bgColor = isDark ? Colors.pink.shade900.withOpacity(0.5) : Colors.pink.shade50;
+      borderColor = isDark ? Colors.pink.shade400 : Colors.pink.shade200;
+      textColor = isDark ? Colors.pink.shade200 : Colors.pink.shade700;
+    } else {
+      bgColor = isDark ? Colors.blue.shade900.withOpacity(0.5) : Colors.blue.shade50;
+      borderColor = isDark ? Colors.blue.shade400 : Colors.blue.shade200;
+      textColor = isDark ? Colors.blue.shade200 : Colors.blue.shade700;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: borderColor, width: 0.8),
+      ),
+      child: Text(
+        isFemale ? '여' : '남',
+        style: TextStyle(
+          fontSize: 9.5,
+          fontWeight: FontWeight.bold,
+          color: textColor,
+          height: 1.1,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
@@ -445,83 +484,132 @@ class _MatchTabState extends State<MatchTab> {
                           const SizedBox(height: 6),
 
                           // 코트처럼 좌(Team A) / 우(Team B) 분할 표시
-                          Row(
-                            children: [
-                              // Team A 박스
-                              Expanded(
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                                  decoration: BoxDecoration(
-                                    color: isDark ? const Color(0xFF0C2844) : Colors.blue.shade50,
-                                    border: Border.all(color: isDark ? Colors.blue.shade800 : Colors.blue.shade200),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Team A 🩵',
-                                        style: TextStyle(
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.bold,
-                                          color: isDark ? Colors.blue.shade300 : Colors.blue.shade700,
+                          Builder(builder: (context) {
+                            final waitMatch = index < appState.waitingQueue.length ? appState.waitingQueue[index] : null;
+                            return Row(
+                              children: [
+                                // Team A 박스
+                                Expanded(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: isDark ? const Color(0xFF0C2844) : Colors.blue.shade50,
+                                      border: Border.all(color: isDark ? Colors.blue.shade800 : Colors.blue.shade200),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Team A 🩵',
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                            color: isDark ? Colors.blue.shade300 : Colors.blue.shade700,
+                                          ),
                                         ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        (wait['teamA'] as List).join('\n'),
-                                        style: TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.bold,
-                                          color: isDark ? Colors.blue.shade100 : Colors.blue.shade900,
-                                          height: 1.3,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              const Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 6),
-                                child: Text('VS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Colors.grey)),
-                              ),
-                              // Team B 박스
-                              Expanded(
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                                  decoration: BoxDecoration(
-                                    color: isDark ? const Color(0xFF3B162A) : Colors.red.shade50,
-                                    border: Border.all(color: isDark ? Colors.red.shade800 : Colors.red.shade200),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      Text(
-                                        'Team B 🩷',
-                                        style: TextStyle(
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.bold,
-                                          color: isDark ? Colors.pink.shade300 : Colors.red.shade700,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        (wait['teamB'] as List).join('\n'),
-                                        textAlign: TextAlign.end,
-                                        style: TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.bold,
-                                          color: isDark ? Colors.pink.shade100 : Colors.red.shade900,
-                                          height: 1.3,
-                                        ),
-                                      ),
-                                    ],
+                                        const SizedBox(height: 3),
+                                        if (waitMatch != null)
+                                          ...waitMatch.teamA.map((p) => Padding(
+                                                padding: const EdgeInsets.only(bottom: 2),
+                                                child: Row(
+                                                  children: [
+                                                    Flexible(
+                                                      child: Text(
+                                                        '${p.name} (${p.tier})',
+                                                        overflow: TextOverflow.ellipsis,
+                                                        style: TextStyle(
+                                                          fontSize: 11.5,
+                                                          fontWeight: FontWeight.bold,
+                                                          color: isDark ? Colors.blue.shade100 : Colors.blue.shade900,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 4),
+                                                    _buildGenderBadge(p.gender, isDark),
+                                                  ],
+                                                ),
+                                              ))
+                                        else
+                                          Text(
+                                            (wait['teamA'] as List).join('\n'),
+                                            style: TextStyle(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.bold,
+                                              color: isDark ? Colors.blue.shade100 : Colors.blue.shade900,
+                                              height: 1.3,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
+                                const Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 6),
+                                  child: Text('VS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Colors.grey)),
+                                ),
+                                // Team B 박스
+                                Expanded(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: isDark ? const Color(0xFF3B162A) : Colors.red.shade50,
+                                      border: Border.all(color: isDark ? Colors.red.shade800 : Colors.red.shade200),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      children: [
+                                        Text(
+                                          'Team B 🩷',
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                            color: isDark ? Colors.pink.shade300 : Colors.red.shade700,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 3),
+                                        if (waitMatch != null)
+                                          ...waitMatch.teamB.map((p) => Padding(
+                                                padding: const EdgeInsets.only(bottom: 2),
+                                                child: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.end,
+                                                  children: [
+                                                    Flexible(
+                                                      child: Text(
+                                                        '${p.name} (${p.tier})',
+                                                        overflow: TextOverflow.ellipsis,
+                                                        textAlign: TextAlign.end,
+                                                        style: TextStyle(
+                                                          fontSize: 11.5,
+                                                          fontWeight: FontWeight.bold,
+                                                          color: isDark ? Colors.pink.shade100 : Colors.red.shade900,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 4),
+                                                    _buildGenderBadge(p.gender, isDark),
+                                                  ],
+                                                ),
+                                              ))
+                                        else
+                                          Text(
+                                            (wait['teamB'] as List).join('\n'),
+                                            textAlign: TextAlign.end,
+                                            style: TextStyle(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.bold,
+                                              color: isDark ? Colors.pink.shade100 : Colors.red.shade900,
+                                              height: 1.3,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          }),
                         ],
                       ),
                     ),
@@ -563,6 +651,18 @@ class _MatchTabState extends State<MatchTab> {
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
               ),
               onPressed: () => showTodaySummaryReportDialog(context, appState),
+            ),
+
+            const SizedBox(height: 16),
+
+            Center(
+              child: Text(
+                '무한랠리 운영진 · v${AppState.appVersion}',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: isDark ? Colors.grey.shade500 : Colors.grey.shade600,
+                ),
+              ),
             ),
 
             const SizedBox(height: 32),
@@ -934,16 +1034,25 @@ class _MatchTabState extends State<MatchTab> {
                           const SizedBox(height: 6),
                           ...game.teamA.map((p) => Padding(
                                 padding: const EdgeInsets.only(bottom: 3),
-                                child: Text(
-                                  '${p.name} (${p.tier})',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    decoration: isFinished ? TextDecoration.lineThrough : null,
-                                    color: isFinished
-                                        ? Colors.grey
-                                        : (isDark ? Colors.white : Colors.black87),
-                                  ),
+                                child: Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        '${p.name} (${p.tier})',
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          decoration: isFinished ? TextDecoration.lineThrough : null,
+                                          color: isFinished
+                                              ? Colors.grey
+                                              : (isDark ? Colors.white : Colors.black87),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    _buildGenderBadge(p.gender, isDark, faded: isFinished),
+                                  ],
                                 ),
                               )),
                         ],
@@ -996,16 +1105,25 @@ class _MatchTabState extends State<MatchTab> {
                           const SizedBox(height: 6),
                           ...game.teamB.map((p) => Padding(
                                 padding: const EdgeInsets.only(bottom: 3),
-                                child: Text(
-                                  '${p.name} (${p.tier})',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    decoration: isFinished ? TextDecoration.lineThrough : null,
-                                    color: isFinished
-                                        ? Colors.grey
-                                        : (isDark ? Colors.white : Colors.black87),
-                                  ),
+                                child: Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        '${p.name} (${p.tier})',
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          decoration: isFinished ? TextDecoration.lineThrough : null,
+                                          color: isFinished
+                                              ? Colors.grey
+                                              : (isDark ? Colors.white : Colors.black87),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    _buildGenderBadge(p.gender, isDark, faded: isFinished),
+                                  ],
                                 ),
                               )),
                         ],
@@ -1156,8 +1274,22 @@ class _MatchTabState extends State<MatchTab> {
               Wrap(
                 spacing: 6,
                 children: activeStudents.map((s) => Chip(
-                      label: Text('${s.name} (${s.tier})', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                      backgroundColor: Colors.purple.shade50,
+                      label: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${s.name} (${s.tier})',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: isDark ? Colors.purple.shade100 : Colors.purple.shade900,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          _buildGenderBadge(s.gender, isDark),
+                        ],
+                      ),
+                      backgroundColor: isDark ? const Color(0xFF3B1D5E) : Colors.purple.shade50,
                       visualDensity: VisualDensity.compact,
                     )).toList(),
               ),
@@ -1189,7 +1321,14 @@ class _MatchTabState extends State<MatchTab> {
                     message: '${s.name}님 바로 레슨 입장',
                     child: ActionChip(
                       avatar: const Icon(Icons.login, size: 13, color: Colors.orange),
-                      label: Text('${idx + 1}번: ${s.name}', style: const TextStyle(fontSize: 11)),
+                      label: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('${idx + 1}번: ${s.name}', style: const TextStyle(fontSize: 11)),
+                          const SizedBox(width: 4),
+                          _buildGenderBadge(s.gender, isDark),
+                        ],
+                      ),
                       visualDensity: VisualDensity.compact,
                       onPressed: () {
                         final started = appState.startNextWaitingLesson(memberId: s.id);
@@ -1323,7 +1462,7 @@ class _MatchTabState extends State<MatchTab> {
                   value: m.id,
                   enabled: !isDuplicate,
                   child: Text(
-                    '$statusPrefix${m.name} (${m.tier}·${m.matchCountToday}게임)$activitySuffix${isDuplicate ? ' (선택됨)' : ''}',
+                    '$statusPrefix${m.name} (${m.gender == 'F' ? '여' : '남'}·${m.tier}·${m.matchCountToday}게임)$activitySuffix${isDuplicate ? ' (선택됨)' : ''}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
