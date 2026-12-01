@@ -656,12 +656,37 @@ class _MatchTabState extends State<MatchTab> {
             const SizedBox(height: 16),
 
             Center(
-              child: Text(
-                '무한랠리 운영진 · v${AppState.appVersion}',
-                style: TextStyle(
-                  fontSize: 11.5,
-                  color: isDark ? Colors.grey.shade500 : Colors.grey.shade600,
-                ),
+              child: Column(
+                children: [
+                  Text(
+                    '✨ 무한랠리 배드민턴 팀 ✨',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.teal.shade300 : Colors.teal.shade700,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '게임 매칭 시스템 v${AppState.appVersion}',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? Colors.grey.shade400 : Colors.grey.shade700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Built by 네로탱구',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: isDark ? Colors.grey.shade500 : Colors.grey.shade600,
+                    ),
+                  ),
+                ],
               ),
             ),
 

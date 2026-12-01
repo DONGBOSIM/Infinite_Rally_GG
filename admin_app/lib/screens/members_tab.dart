@@ -195,13 +195,41 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
               const PopupMenuDivider(),
               PopupMenuItem<String>(
                 enabled: false,
-                height: 34,
-                child: Text(
-                  '앱 버전: v${AppState.appVersion}',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
-                    fontWeight: FontWeight.w600,
+                height: 60,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '✨ 무한랠리 배드민턴 팀 ✨',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.teal.shade300 : Colors.teal.shade700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '게임 매칭 시스템 v${AppState.appVersion}',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: isDark ? Colors.grey.shade300 : Colors.grey.shade700,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        'Built by 네로탱구',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          color: isDark ? Colors.grey.shade500 : Colors.grey.shade600,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
