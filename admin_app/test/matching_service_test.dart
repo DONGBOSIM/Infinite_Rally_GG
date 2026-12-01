@@ -167,15 +167,15 @@ void main() {
       expect(game.balanceDifference, 0); // 완벽한 밸런스 달성 확인
     });
 
-    test('확장된 6단계 급수(S~E) 밸런싱이 올바르게 계산된다', () {
+    test('확장된 8단계 급수(S~D, E1~E3) 밸런싱이 올바르게 계산된다', () {
       final members = [
-        Member(id: '1', name: 'S급선수', tier: 'S', gender: 'M', isPresent: true, hasSubmittedShuttle: true), // 5점
-        Member(id: '2', name: 'B급선수', tier: 'B', gender: 'M', isPresent: true, hasSubmittedShuttle: true), // 3점
-        Member(id: '3', name: 'C급선수', tier: 'C', gender: 'M', isPresent: true, hasSubmittedShuttle: true), // 2점
-        Member(id: '4', name: 'E급선수', tier: 'E', gender: 'M', isPresent: true, hasSubmittedShuttle: true), // 0점
+        Member(id: '1', name: 'S급선수', tier: 'S', gender: 'M', isPresent: true, hasSubmittedShuttle: true), // 15점
+        Member(id: '2', name: 'B급선수', tier: 'B', gender: 'M', isPresent: true, hasSubmittedShuttle: true), // 9점
+        Member(id: '3', name: 'C급선수', tier: 'C', gender: 'M', isPresent: true, hasSubmittedShuttle: true), // 6점
+        Member(id: '4', name: 'E3급선수', tier: 'E3', gender: 'M', isPresent: true, hasSubmittedShuttle: true), // 0점
       ];
 
-      // 이상적인 밸런스: (S + E = 5+0 = 5점) vs (B + C = 3+2 = 5점) -> 점수 차이 0
+      // 이상적인 밸런스: (S + E3 = 15+0 = 15점) vs (B + C = 9+6 = 15점) -> 점수 차이 0
       final result = MatchingService.generateBalancedMatches(
         members: members,
         courtCount: 1,
@@ -184,6 +184,61 @@ void main() {
       expect(result.currentGames.length, 1);
       final game = result.currentGames.first;
       expect(game.balanceDifference, 0);
+    });
+
+    test('E1·E2·E3 세분화 급수 밸런싱 및 기존 E 급수 하위 호환이 정상 동작한다', () {
+      // E1(2) + E3(0) = 2 vs E2(1) + E2(1) = 2 -> 점수 차 0
+      final eOnlyMembers = [
+        Member(id: 'e1', name: 'E1선수', tier: 'E1', gender: 'M', isPresent: true, hasSubmittedShuttle: true),
+        Member(id: 'e2a', name: 'E2선수1', tier: 'E2', gender: 'M', isPresent: true, hasSubmittedShuttle: true),
+        Member(id: 'e2b', name: 'E2선수2', tier: 'E', gender: 'M', isPresent: true, hasSubmittedShuttle: true), // 하위 호환 E == E2(1점)
+        Member(id: 'e3', name: 'E3선수', tier: 'E3', gender: 'M', isPresent: true, hasSubmittedShuttle: true),
+      ];
+
+      expect(eOnlyMembers[2].tierScore, 1);
+      final eResult = MatchingService.generateBalancedMatches(
+        members: eOnlyMembers,
+        courtCount: 1,
+      );
+      expect(eResult.currentGames.length, 1);
+      expect(eResult.currentGames.first.balanceDifference, 0);
+
+      // D(3) + E3(0) = 3 vs E1(2) + E2(1) = 3 -> 점수 차 0
+      final dAndEMembers = [
+        Member(id: 'd', name: 'D선수', tier: 'D', gender: 'M', isPresent: true, hasSubmittedShuttle: true),
+        Member(id: 'e1', name: 'E1선수', tier: 'E1', gender: 'M', isPresent: true, hasSubmittedShuttle: true),
+        Member(id: 'e2', name: 'E2선수', tier: 'E2', gender: 'M', isPresent: true, hasSubmittedShuttle: true),
+        Member(id: 'e3', name: 'E3선수', tier: 'E3', gender: 'M', isPresent: true, hasSubmittedShuttle: true),
+      ];
+      final dAndEResult = MatchingService.generateBalancedMatches(
+        members: dAndEMembers,
+        courtCount: 1,
+      );
+      expect(dAndEResult.currentGames.length, 1);
+      expect(dAndEResult.currentGames.first.balanceDifference, 0);
+    });
+
+    test('출전 횟수가 같을 때 비슷한 급수(상위조 vs E1~E3조)끼리 우선 그룹화된다', () {
+      final members = [
+        Member(id: 'u1', name: '상위1', tier: 'A', gender: 'M', isPresent: true, hasSubmittedShuttle: true),
+        Member(id: 'u2', name: '상위2', tier: 'A', gender: 'M', isPresent: true, hasSubmittedShuttle: true),
+        Member(id: 'u3', name: '상위3', tier: 'B', gender: 'M', isPresent: true, hasSubmittedShuttle: true),
+        Member(id: 'u4', name: '상위4', tier: 'B', gender: 'M', isPresent: true, hasSubmittedShuttle: true),
+        Member(id: 'l1', name: 'E1선수', tier: 'E1', gender: 'M', isPresent: true, hasSubmittedShuttle: true),
+        Member(id: 'l2', name: 'E2선수1', tier: 'E2', gender: 'M', isPresent: true, hasSubmittedShuttle: true),
+        Member(id: 'l3', name: 'E2선수2', tier: 'E2', gender: 'M', isPresent: true, hasSubmittedShuttle: true),
+        Member(id: 'l4', name: 'E3선수', tier: 'E3', gender: 'M', isPresent: true, hasSubmittedShuttle: true),
+      ];
+
+      final matches = MatchingService.createBalancedMatchesForQueue(members);
+      expect(matches.length, 2);
+
+      for (final g in matches) {
+        final players = [...g.teamA, ...g.teamB];
+        final upperCount = players.where((m) => m.tier == 'A' || m.tier == 'B').length;
+        final lowerCount = players.where((m) => m.tier.startsWith('E')).length;
+        expect(upperCount == 4 || lowerCount == 4, true);
+      }
     });
 
     test('대기열 전용 매칭 생성 시 4인 그룹이 대기 상태(waiting)의 매칭으로 정상 반환된다', () {

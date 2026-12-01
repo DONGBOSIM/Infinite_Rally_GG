@@ -58,6 +58,9 @@
       --tier-c-bg: #f0f9ff; --tier-c-color: #0284c7; --tier-c-border: #bae6fd;
       --tier-d-bg: #f5f3ff; --tier-d-color: #7c3aed; --tier-d-border: #ddd6fe;
       --tier-e-bg: #f1f5f9; --tier-e-color: #475569; --tier-e-border: #cbd5e1;
+      --tier-e1-bg: #ecfdf5; --tier-e1-color: #15803d; --tier-e1-border: #86efac;
+      --tier-e2-bg: #f7fee7; --tier-e2-color: #4d7c0f; --tier-e2-border: #bef264;
+      --tier-e3-bg: #f1f5f9; --tier-e3-color: #475569; --tier-e3-border: #cbd5e1;
 
       --highlight-ring: #10b981;
       --highlight-glow: rgba(16, 185, 129, 0.25);
@@ -107,6 +110,9 @@
       --tier-c-bg: rgba(14, 165, 233, 0.15); --tier-c-color: #38bdf8; --tier-c-border: rgba(56, 189, 248, 0.3);
       --tier-d-bg: rgba(139, 92, 246, 0.15); --tier-d-color: #a78bfa; --tier-d-border: rgba(167, 139, 250, 0.3);
       --tier-e-bg: rgba(148, 163, 184, 0.15); --tier-e-color: #cbd5e1; --tier-e-border: rgba(203, 213, 225, 0.3);
+      --tier-e1-bg: rgba(34, 197, 94, 0.15); --tier-e1-color: #4ade80; --tier-e1-border: rgba(74, 222, 128, 0.35);
+      --tier-e2-bg: rgba(132, 204, 22, 0.15); --tier-e2-color: #a3e635; --tier-e2-border: rgba(163, 230, 53, 0.35);
+      --tier-e3-bg: rgba(148, 163, 184, 0.15); --tier-e3-color: #cbd5e1; --tier-e3-border: rgba(203, 213, 225, 0.3);
 
       --highlight-ring: #34d399;
       --highlight-glow: rgba(52, 211, 153, 0.45);
@@ -781,6 +787,9 @@
     .tier-C { background: var(--tier-c-bg); color: var(--tier-c-color); border: 1px solid var(--tier-c-border); }
     .tier-D { background: var(--tier-d-bg); color: var(--tier-d-color); border: 1px solid var(--tier-d-border); }
     .tier-E { background: var(--tier-e-bg); color: var(--tier-e-color); border: 1px solid var(--tier-e-border); }
+    .tier-E1 { background: var(--tier-e1-bg); color: var(--tier-e1-color); border: 1px solid var(--tier-e1-border); }
+    .tier-E2 { background: var(--tier-e2-bg); color: var(--tier-e2-color); border: 1px solid var(--tier-e2-border); }
+    .tier-E3 { background: var(--tier-e3-bg); color: var(--tier-e3-color); border: 1px solid var(--tier-e3-border); }
 
     .vs-divider {
       display: flex;
@@ -1576,7 +1585,7 @@
           }
           return '';
         }
-        const cleaned = String(playerOrName).replace(/\s*\([A-Z초심]+\)\s*$/i, '').trim();
+        const cleaned = String(playerOrName).replace(/\s*\([A-Z0-9초심]+\)\s*$/i, '').trim();
         return memberGenderByName.get(cleaned) || memberGenderByName.get(stripGuestPrefix(cleaned)) || '';
       };
       const renderGenderBadge = (gender, { compact = false } = {}) => {
@@ -2086,7 +2095,7 @@
             isFixedPair: false,
             courtType: "game",
             teamA: {
-              player1: { name: "손프론트", tier: "E", gender: "F" },
+              player1: { name: "손프론트", tier: "E1", gender: "F" },
               player2: { name: "임스트록", tier: "A", gender: "F" }
             },
             teamB: {
@@ -2102,7 +2111,7 @@
             isLesson: true,
             lessonCoach: "무한랠리도우미",
             lessonStudents: [
-              { name: "신앤드", tier: "E", gender: "F" },
+              { name: "신앤드", tier: "E2", gender: "F" },
               { name: "한콕", tier: "C", gender: "M" }
             ]
           }

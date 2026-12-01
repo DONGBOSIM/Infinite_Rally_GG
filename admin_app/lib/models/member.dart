@@ -1,7 +1,7 @@
 class Member {
   final String id;
   final String name;
-  final String tier; // "S", "A", "B", "C", "D", "E" (하위 호환: "초심"은 "E"로 취급)
+  final String tier; // "S", "A", "B", "C", "D", "E1", "E2", "E3" (하위 호환: "E"->"E2", "초심"->"E3")
   final String gender; // "M", "F"
   bool isPresent; // 당일 참석 여부
   int matchCountToday; // 오늘 경기 수
@@ -23,6 +23,8 @@ class Member {
     this.fixedPartnerId,
   });
 
+  static const List<String> allTiers = ['S', 'A', 'B', 'C', 'D', 'E1', 'E2', 'E3'];
+
   bool get isLesson => lessonStatus == 'active';
   set isLesson(bool val) {
     lessonStatus = val ? 'active' : 'none';
@@ -30,20 +32,25 @@ class Member {
   bool get isLessonWaiting => lessonStatus == 'waiting';
   bool get isLessonAny => lessonStatus != 'none';
 
-  // 6단계 급수별 밸런스 점수 (매칭 밸런싱용: S=5, A=4, B=3, C=2, D=1, E=0)
+  // 8단계 급수별 밸런스 점수 (매칭 밸런싱용: S=15, A=12, B=9, C=6, D=3, E1=2, E2=1, E3=0)
   int get tierScore {
     switch (tier.toUpperCase()) {
       case 'S':
-        return 5;
+        return 15;
       case 'A':
-        return 4;
+        return 12;
       case 'B':
-        return 3;
+        return 9;
       case 'C':
-        return 2;
+        return 6;
       case 'D':
-        return 1;
+        return 3;
+      case 'E1':
+        return 2;
+      case 'E2':
       case 'E':
+        return 1;
+      case 'E3':
       case '초심':
       default:
         return 0;

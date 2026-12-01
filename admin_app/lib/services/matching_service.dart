@@ -164,7 +164,7 @@ class MatchingService {
   }
 
   /// 2:2 팀 분할 비용 평가 (낮을수록 이상적)
-  /// - 급수 점수 차 * 10
+  /// - 급수 점수 차 * 4 (메인 급수 1단계=3점 -> 비용 12, E조 세부 1단계=1점 -> 비용 4)
   /// - 2남 2여(혼복 가능)일 때 남복 vs 여복(남2 vs 여2) 분할 시 +18 페널티 (혼복 우선)
   /// - 직전 경기 동일 파트너 연속 배정 시 팀당 +25 페널티
   static int _evaluateSplitCost(
@@ -174,7 +174,7 @@ class MatchingService {
   ) {
     final scoreA = teamA.fold<int>(0, (s, m) => s + m.tierScore);
     final scoreB = teamB.fold<int>(0, (s, m) => s + m.tierScore);
-    int cost = (scoreA - scoreB).abs() * 10;
+    int cost = (scoreA - scoreB).abs() * 4;
 
     if (teamA.length == 2 && teamB.length == 2) {
       final aMales = teamA.where((m) => m.gender == 'M').length;
@@ -192,18 +192,29 @@ class MatchingService {
     return cost;
   }
 
-  /// 4인 그룹 품질 평가 (출전 횟수 공평성 > 3:1 성별 불균형 회피 > 2:2 분할 비용)
+  /// 4인 그룹 품질 평가 (출전 횟수 공평성 > 3:1 성별 불균형 회피 > 그룹 내 급수 편차 > 2:2 분할 비용)
   static int _evaluateGroupCost(
     List<Member> four,
     int minMatchSum,
     Map<String, Set<String>>? recentPartnerMap,
   ) {
+    if (four.isEmpty) return 0;
     final matchSum = four.fold<int>(0, (s, m) => s + m.matchCountToday);
     final matchPenalty = (matchSum - minMatchSum).abs() * 1000;
     final maleCount = four.where((m) => m.gender == 'M').length;
     final genderPenalty = (maleCount == 1 || maleCount == 3) ? 50 : 0;
+
+    int minScore = four[0].tierScore;
+    int maxScore = minScore;
+    for (int i = 1; i < four.length; i++) {
+      final score = four[i].tierScore;
+      if (score < minScore) minScore = score;
+      if (score > maxScore) maxScore = score;
+    }
+    final spreadPenalty = (maxScore - minScore) * 2;
+
     final pairing = _bestPairingWithCost(four, recentPartnerMap: recentPartnerMap);
-    return matchPenalty + genderPenalty + pairing.$3;
+    return matchPenalty + genderPenalty + spreadPenalty + pairing.$3;
   }
 
   /// 고정 페어(파트너)를 묶고 경기 수·성별·직전 파트너 이력을 반영해 4인 매칭 그룹 구성

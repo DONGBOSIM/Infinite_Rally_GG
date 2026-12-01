@@ -572,7 +572,7 @@ class AppState extends ChangeNotifier {
   // 시트(엑셀/구글시트 텍스트 복사본 또는 CSV)로부터 회원 일괄 등록
   int importMembersFromText(String rawText, {bool replaceAll = false}) {
     final lines = rawText.split('\n');
-    final validTiers = {'S', 'A', 'B', 'C', 'D', 'E'};
+    final validTiers = Member.allTiers.toSet();
     final newMembers = <Member>[];
 
     for (var line in lines) {
@@ -603,11 +603,13 @@ class AppState extends ChangeNotifier {
       // 급수 판별
       String tier = 'C';
       if (tokens.length >= 2) {
-        final rawTier = tokens[1].toUpperCase().replaceAll('조', '');
+        final rawTier = tokens[1].toUpperCase().replaceAll('조', '').replaceAll(' ', '');
         if (validTiers.contains(rawTier)) {
           tier = rawTier;
+        } else if (rawTier == 'E') {
+          tier = 'E2';
         } else if (rawTier.contains('초심')) {
-          tier = 'E';
+          tier = 'E3';
         }
       }
 
@@ -1198,7 +1200,7 @@ class AppState extends ChangeNotifier {
   // 하위 호환용 uploadToFirestore
   Future<bool> uploadToFirestore() => syncAllToCloud();
 
-  // S, A, B, C, D, E 6단계 급수 샘플 회원 초기화 (50명)
+  // S, A, B, C, D, E1, E2, E3 8단계 급수 샘플 회원 초기화 (50명)
   void _initSampleMembers() {
     final sampleNames = [
       "김랠리", "이민턴", "박스매시", "최헤어핀", "정클리어", "강드라이브", "윤서브", "송푸시",
@@ -1210,7 +1212,7 @@ class AppState extends ChangeNotifier {
       "우집중", "육체력"
     ];
 
-    final tiers = ["S", "A", "B", "C", "D", "E"];
+    final tiers = Member.allTiers;
     final genders = ["M", "F"];
 
     _members = List.generate(sampleNames.length, (index) {

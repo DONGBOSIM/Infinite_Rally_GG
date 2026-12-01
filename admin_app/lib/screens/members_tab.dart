@@ -503,7 +503,11 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
                                 radius: 16,
                                 child: Text(
                                   member.tier,
-                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: member.tier.length > 1 ? 10.5 : 12,
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -805,7 +809,15 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
 
     final filteredMembers = members.where((m) {
       final matchesSearch = m.name.contains(_searchQuery) || m.displayName.contains(_searchQuery);
-      final matchesTier = _selectedTierFilter == '전체' || m.tier == _selectedTierFilter;
+      final upperTier = m.tier.toUpperCase();
+      final bool matchesTier;
+      if (_selectedTierFilter == '전체') {
+        matchesTier = true;
+      } else if (_selectedTierFilter == 'E(전체)') {
+        matchesTier = upperTier == 'E' || upperTier == 'E1' || upperTier == 'E2' || upperTier == 'E3' || upperTier == '초심';
+      } else {
+        matchesTier = upperTier == _selectedTierFilter;
+      }
       return matchesSearch && matchesTier;
     }).toList();
 
@@ -830,7 +842,7 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
               const SizedBox(width: 8),
               DropdownButton<String>(
                 value: _selectedTierFilter,
-                items: ['전체', 'S', 'A', 'B', 'C', 'D', 'E']
+                items: ['전체', 'S', 'A', 'B', 'C', 'D', 'E(전체)', 'E1', 'E2', 'E3']
                     .map((t) => DropdownMenuItem(value: t, child: Text(t)))
                     .toList(),
                 onChanged: (val) {
@@ -865,7 +877,11 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
                   backgroundColor: _getTierColor(member.tier),
                   child: Text(
                     member.tier,
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: member.tier.length > 1 ? 11.5 : 13,
+                    ),
                   ),
                 ),
                 title: Row(
@@ -1359,7 +1375,7 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
     final nameCtrl = TextEditingController(text: candidate.name);
     String selectedGender = candidate.gender;
     String selectedTier = 'C';
-    final tiers = ['S', 'A', 'B', 'C', 'D', 'E'];
+    const tiers = Member.allTiers;
 
     showDialog(
       context: context,
@@ -1481,7 +1497,7 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
     String selectedGender = candidate.gender;
     String selectedTier = 'C';
     bool submitShuttle = true;
-    const tiers = ['S', 'A', 'B', 'C', 'D', 'E'];
+    const tiers = Member.allTiers;
 
     showDialog(
       context: context,
@@ -1637,7 +1653,7 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
                     const SizedBox(width: 8),
                     DropdownButton<String>(
                       value: selectedTier,
-                      items: ['S', 'A', 'B', 'C', 'D', 'E']
+                      items: Member.allTiers
                           .map((t) => DropdownMenuItem(value: t, child: Text(t)))
                           .toList(),
                       onChanged: (val) {
@@ -1725,7 +1741,7 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
                   const SizedBox(width: 8),
                   DropdownButton<String>(
                     value: selectedTier,
-                    items: ['S', 'A', 'B', 'C', 'D', 'E']
+                    items: Member.allTiers
                         .map((t) => DropdownMenuItem(value: t, child: Text(t)))
                         .toList(),
                     onChanged: (val) {
@@ -1780,10 +1796,12 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
   // ==========================================
   void _showEditMemberDialog(BuildContext context, AppState appState, Member member) {
     final nameCtrl = TextEditingController(text: member.name);
-    const tiers = ['S', 'A', 'B', 'C', 'D', 'E'];
+    const tiers = Member.allTiers;
     String selectedTier = member.tier.toUpperCase();
-    if (!tiers.contains(selectedTier)) {
-      selectedTier = 'E';
+    if (selectedTier == 'E') {
+      selectedTier = 'E2';
+    } else if (!tiers.contains(selectedTier)) {
+      selectedTier = 'E3';
     }
     String selectedGender = member.gender == 'F' ? 'F' : 'M';
 
@@ -1941,7 +1959,14 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
                           CircleAvatar(
                             radius: 12,
                             backgroundColor: _getTierColor(currentPartner.tier),
-                            child: Text(currentPartner.tier, style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)),
+                            child: Text(
+                              currentPartner.tier,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: currentPartner.tier.length > 1 ? 8 : 9,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                           const SizedBox(width: 6),
                           Text(
@@ -1996,7 +2021,14 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
                         leading: CircleAvatar(
                           radius: 14,
                           backgroundColor: _getTierColor(candidate.tier),
-                          child: Text(candidate.tier, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                          child: Text(
+                            candidate.tier,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: candidate.tier.length > 1 ? 9 : 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                         title: Text(candidate.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                         subtitle: candidate.fixedPartnerId != null && !isCurrent
@@ -2076,10 +2108,15 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
         return Colors.blue.shade600;
       case 'D':
         return Colors.teal.shade600;
+      case 'E1':
+        return Colors.green.shade600;
+      case 'E2':
       case 'E':
+        return Colors.lightGreen.shade700;
+      case 'E3':
       case '초심':
       default:
-        return Colors.green.shade600;
+        return Colors.blueGrey.shade500;
     }
   }
 
@@ -2269,7 +2306,7 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
                     border: Border.all(color: Colors.grey.shade300),
                   ),
                   child: const Text(
-                    '📌 형식: 이름 [탭/쉼표/공백] 급수(S~E) [탭/쉼표/공백] 성별(남/여)\n'
+                    '📌 형식: 이름 [탭/쉼표/공백] 급수(S~D, E1~E3) [탭/쉼표/공백] 성별(남/여)\n'
                     '예시:\n'
                     '홍길동\tA\t남\n'
                     '김철수\tB\t남\n'
