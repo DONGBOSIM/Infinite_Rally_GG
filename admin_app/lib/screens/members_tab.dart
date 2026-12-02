@@ -2276,6 +2276,8 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
   void _showBulkImportDialog(BuildContext context, AppState appState) {
     final textController = TextEditingController();
     bool replaceAll = true; // 디폴트는 기존 예제 회원 목록을 완전히 교체하는 것!
+    String? fileStatusMessage;
+    bool fileStatusIsError = false;
 
     showDialog(
       context: context,
@@ -2294,7 +2296,7 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  '구글 스프레드시트나 엑셀에서 회원 표를 복사(Ctrl+C)하여 아래에 붙여넣으세요.',
+                  '구글 스프레드시트나 엑셀에서 회원 표를 복사(Ctrl+C)하여 아래에 붙여넣거나 .csv 파일을 첨부하세요.',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),
@@ -2324,6 +2326,28 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
                     contentPadding: EdgeInsets.all(10),
                   ),
                 ),
+                if (fileStatusMessage != null) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: fileStatusIsError ? Colors.red.shade50 : Colors.green.shade50,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: fileStatusIsError ? Colors.red.shade300 : Colors.green.shade300,
+                      ),
+                    ),
+                    child: Text(
+                      fileStatusMessage!,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: fileStatusIsError ? Colors.red.shade800 : Colors.green.shade800,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 8),
                 Row(
                   children: [
@@ -2352,52 +2376,68 @@ class _MembersTabState extends State<MembersTab> with SingleTickerProviderStateM
                         side: BorderSide(color: Colors.indigo.shade300),
                       ),
                       icon: const Icon(Icons.attach_file, size: 16),
-                      label: const Text('파일 첨부 (.csv)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                      label: const Text('파일 첨부 (.csv/.txt)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                       onPressed: () async {
                         try {
+                          // Android 기기별 CSV MIME 타입 불일치로 선택이 막히는 문제를 방지하기 위해 FileType.any 사용
                           final result = await FilePicker.platform.pickFiles(
-                            type: FileType.custom,
-                            allowedExtensions: ['csv', 'txt'],
+                            type: FileType.any,
                             withData: true,
                           );
 
-                          if (result != null && result.files.isNotEmpty) {
-                            final file = result.files.first;
-                            List<int>? bytes = file.bytes;
-                            if (bytes == null && file.path != null) {
-                              bytes = await File(file.path!).readAsBytes();
-                            }
+                          if (result == null || result.files.isEmpty) return;
 
-                            if (bytes != null && bytes.isNotEmpty) {
-                              // UTF-8 BOM (0xEF, 0xBB, 0xBF) 제거
-                              if (bytes.length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF) {
-                                bytes = bytes.sublist(3);
-                              }
+                          final file = result.files.first;
+                          final ext = (file.extension ?? file.name.split('.').last).toLowerCase();
 
-                              String decoded;
-                              try {
-                                decoded = utf8.decode(bytes);
-                              } catch (_) {
-                                decoded = String.fromCharCodes(bytes);
-                              }
-
-                              setDialogState(() {
-                                textController.text = decoded.trim();
-                              });
-
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('\'${file.name}\' 파일을 성공적으로 불러왔습니다!')),
-                                );
-                              }
-                            }
+                          if (ext == 'xlsx' || ext == 'xls') {
+                            setDialogState(() {
+                              fileStatusIsError = true;
+                              fileStatusMessage = '⚠️ 엑셀 원본(.$ext)은 직접 읽을 수 없습니다.\n'
+                                  '엑셀에서 "CSV UTF-8(쉼표로 분리)"로 저장하거나, 표를 복사해 위 입력창에 붙여넣어 주세요.';
+                            });
+                            return;
                           }
+
+                          List<int>? bytes = file.bytes;
+                          if (bytes == null && file.path != null) {
+                            bytes = await File(file.path!).readAsBytes();
+                          }
+
+                          if (bytes == null || bytes.isEmpty) {
+                            setDialogState(() {
+                              fileStatusIsError = true;
+                              fileStatusMessage = '⚠️ 선택한 파일(\'${file.name}\')이 비어있거나 읽을 수 없습니다.';
+                            });
+                            return;
+                          }
+
+                          // UTF-8 BOM (0xEF, 0xBB, 0xBF) 제거
+                          if (bytes.length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF) {
+                            bytes = bytes.sublist(3);
+                          }
+
+                          String decoded;
+                          bool encodingWarn = false;
+                          try {
+                            decoded = utf8.decode(bytes);
+                          } catch (_) {
+                            encodingWarn = true;
+                            decoded = utf8.decode(bytes, allowMalformed: true);
+                          }
+
+                          setDialogState(() {
+                            textController.text = decoded.trim();
+                            fileStatusIsError = encodingWarn;
+                            fileStatusMessage = encodingWarn
+                                ? '⚠️ \'${file.name}\'을 불러왔으나 한글이 깨질 수 있습니다. 엑셀에서 "CSV UTF-8" 형식으로 다시 저장해 주세요.'
+                                : '✅ \'${file.name}\' 파일을 성공적으로 불러왔습니다!';
+                          });
                         } catch (e) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('파일 불러오기 실패: $e')),
-                            );
-                          }
+                          setDialogState(() {
+                            fileStatusIsError = true;
+                            fileStatusMessage = '⚠️ 파일 불러오기 실패: $e';
+                          });
                         }
                       },
                     ),
